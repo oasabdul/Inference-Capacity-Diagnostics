@@ -209,6 +209,7 @@ def query_definitions(spec: Spec) -> list[QueryDefinition]:
                     ),
                     QueryDefinition(
                         "gateway.in_flight_requests",
+                        "sum(pai_gateway_active_requests) or "
                         "sum(pai_gateway_in_flight_requests)",
                         "requests",
                         ValueClass.MEASURED,

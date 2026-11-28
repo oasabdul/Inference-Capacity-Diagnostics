@@ -190,7 +190,7 @@ The private gateway is expected to expose:
 |---|---|
 | `pai_gateway_requests_total{status="...",upstream="..."}` | request/error counters |
 | `pai_gateway_request_duration_seconds_bucket` (or summary) | p95 latency |
-| `pai_gateway_in_flight_requests` | in-flight gauge |
+| `pai_gateway_active_requests` | active-request gauge (canonical); `pai_gateway_in_flight_requests` is accepted as a legacy alias |
 | `pai_gateway_upstream_up{upstream="..."}` | upstream health |
 
 Direct lifetime failure rate is computed only when an explicitly error-labelled counter series is

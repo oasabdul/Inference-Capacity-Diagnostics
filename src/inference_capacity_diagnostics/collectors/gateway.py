@@ -256,7 +256,7 @@ def _extract_gateway_metrics(
 
     state.metrics["gateway.in_flight_requests"] = _gauge_metric(
         parsed,
-        "pai_gateway_in_flight_requests",
+        ("pai_gateway_active_requests", "pai_gateway_in_flight_requests"),
         "requests",
         source,
         observed_at,
@@ -309,15 +309,24 @@ def _extract_gateway_metrics(
 
 
 def _gauge_metric(
-    parsed: TextMetrics, name: str, unit: str, source, observed_at: str
+    parsed: TextMetrics,
+    names: str | tuple[str, ...],
+    unit: str,
+    source,
+    observed_at: str,
 ):
-    value = parsed.value(name)
-    if value is None:
-        return _metric_unavailable(
-            source, observed_at, unit, f"{name} is not exposed"
-        )
-    return measured_metric(
-        value, source, observed_at, unit=unit, sample_count=len(parsed.find(name))
+    candidates = (names,) if isinstance(names, str) else names
+    for name in candidates:
+        value = parsed.value(name)
+        if value is not None:
+            return measured_metric(
+                value, source, observed_at, unit=unit, sample_count=len(parsed.find(name))
+            )
+    return _metric_unavailable(
+        source,
+        observed_at,
+        unit,
+        f"{' or '.join(candidates)} is not exposed",
     )
 
 

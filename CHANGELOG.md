@@ -21,6 +21,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `pai_gateway_*` metric families, with explicit empty/malformed/timeout handling.
 - Runtime collectors for health, readiness, model listing, metrics, and optional version.
 - Gateway collectors for health, readiness, `pai_gateway_*` metrics, upstream health, and latency.
+  `pai_gateway_active_requests` is the canonical in-flight gauge; `pai_gateway_in_flight_requests`
+  is accepted as a legacy alias.
 - Optional psutil host collection.
 - Health checks for GPU, host, storage, network, runtime, gateway, and Prometheus/exporters.
 - Diagnostic rules with evidence and remediation for memory exhaustion, hardware errors, thermal

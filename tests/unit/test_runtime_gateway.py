@@ -140,6 +140,19 @@ def test_gateway_collector_metrics(tmp_path: Path) -> None:
     assert gateway.metrics["gateway.failure_rate"].value_class == ValueClass.UNAVAILABLE
 
 
+def test_gateway_collector_accepts_active_requests_alias(tmp_path: Path) -> None:
+    config = write_valid_config(tmp_path, prometheus_url="http://gateway.test")
+    endpoint = config.config.spec.gateway[0]
+    metrics_text = (FIXTURES / "gateway.metrics.txt").read_text().replace(
+        "pai_gateway_in_flight_requests", "pai_gateway_active_requests"
+    )
+    with respx.mock(assert_all_called=False) as router:
+        _gateway_routes(router, metrics_text=metrics_text)
+        collection = GatewayCollector().collect([endpoint], NOW)
+    gateway = collection.gateways[0]
+    assert gateway.metrics["gateway.in_flight_requests"].value == 21
+
+
 def test_gateway_collector_metrics_missing(tmp_path: Path) -> None:
     config = write_valid_config(tmp_path, prometheus_url="http://gateway.test")
     endpoint = config.config.spec.gateway[0]

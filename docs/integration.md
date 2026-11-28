@@ -65,8 +65,9 @@ spec:
 ```
 
 Expect `pai_gateway_requests_total`, `pai_gateway_request_duration_seconds_bucket`,
-`pai_gateway_in_flight_requests`, and `pai_gateway_upstream_up` for full evidence. Missing families
-become unavailable checks; they are not fabricated.
+`pai_gateway_active_requests` (with `pai_gateway_in_flight_requests` accepted as a legacy alias),
+and `pai_gateway_upstream_up` for full evidence. Missing families become unavailable checks; they
+are not fabricated.
 
 ## Benchmark -> diagnostics
 
