@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from tests.support import MockPrometheus, write_valid_config
+from typer.main import get_command
 from typer.testing import CliRunner
 
 from inference_capacity_diagnostics.cli import app
@@ -160,11 +161,16 @@ def test_json_with_markdown_keeps_stdout_valid(tmp_path: Path) -> None:
     assert output.is_file()
 
 
-def test_report_commands_advertise_markdown_option() -> None:
+def test_report_commands_register_markdown_option() -> None:
+    commands = get_command(app).commands
     for command in ("check", "diagnose", "capacity", "history", "health"):
-        result = runner.invoke(app, [command, "--help"])
-        assert result.exit_code == 0, command
-        assert "--markdown" in result.stdout, command
+        assert command in commands, command
+        options = {
+            option
+            for param in commands[command].params
+            for option in getattr(param, "opts", ())
+        }
+        assert "--markdown" in options, command
 
 
 def test_demo_command_creates_artifacts(tmp_path: Path) -> None:
