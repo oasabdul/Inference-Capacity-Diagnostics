@@ -9,7 +9,7 @@
 ## Reporting a vulnerability
 
 Do not open a public issue for a security vulnerability. Use a private GitHub security advisory for
-`oasabdul/inference-capacity-diagnostics`, or contact the repository owner through the private
+`oasabdul/Inference-Capacity-Diagnostics`, or contact the repository owner through the private
 infrastructure channel. Include:
 
 - affected version and command;

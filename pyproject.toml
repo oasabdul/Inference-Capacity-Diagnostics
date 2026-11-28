@@ -46,8 +46,8 @@ dev = [
 inference-diagnostics = "inference_capacity_diagnostics.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/oasabdul/inference-capacity-diagnostics"
-Documentation = "https://github.com/oasabdul/inference-capacity-diagnostics/tree/main/docs"
+Homepage = "https://github.com/oasabdul/Inference-Capacity-Diagnostics"
+Documentation = "https://github.com/oasabdul/Inference-Capacity-Diagnostics/tree/main/docs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/inference_capacity_diagnostics"]

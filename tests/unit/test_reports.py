@@ -22,8 +22,10 @@ from inference_capacity_diagnostics.reports import (
     build_report,
     render_html,
     render_json,
+    render_markdown,
     render_terminal,
     write_html_report,
+    write_markdown_report,
 )
 from inference_capacity_diagnostics.utils import redact_text, redact_url
 
@@ -190,6 +192,107 @@ def test_report_redacts_prometheus_url_credentials(tmp_path: Path) -> None:
     payload = render_json(report)
     assert "secret" not in payload
     assert "REDACTED" in payload
+
+
+def test_markdown_capacity_report_includes_evidence_and_classes(tmp_path: Path) -> None:
+    loaded = write_valid_config(tmp_path)
+    snapshot = make_snapshot()
+    benchmark = make_benchmark(tmp_path)
+    checks = build_checks(loaded.config.spec, snapshot)
+    diagnostics = run_diagnostics(loaded.config.spec, snapshot)
+    capacity = build_capacity_report(loaded, snapshot, benchmark, range_results={})
+    report = build_report(
+        ReportKind.CAPACITY,
+        loaded,
+        snapshot,
+        checks=checks,
+        diagnostics=diagnostics,
+        capacity=capacity,
+    )
+    markdown = render_markdown(report)
+    assert markdown.startswith("# Inference diagnostics — capacity report")
+    assert "- **Mode:** live" in markdown
+    assert "**Overall status:**" in markdown
+    assert "## Summary" in markdown
+    assert "## Value provenance" in markdown
+    assert "## Sources" in markdown
+    assert "## Health checks" in markdown
+    assert "## Diagnostics" in markdown
+    assert "## Capacity" in markdown
+    assert "### Capacity estimation: available" in markdown
+    assert "### Benchmark compatibility" in markdown
+    assert "### Benchmark evidence" in markdown
+    assert "### Additional workload capacity (estimated)" in markdown
+    assert "### Current capacity evidence" in markdown
+    assert "### Historical throughput" in markdown
+    assert "## Metric records" in markdown
+    assert "No external assets are loaded." in markdown
+    for value_class in ("measured", "derived", "estimated", "unavailable"):
+        assert f"| {value_class} |" in markdown
+    assert "| unavailable |" in markdown
+    output = tmp_path / "nested" / "report.md"
+    written = write_markdown_report(report, output)
+    assert written == output
+    assert output.read_text(encoding="utf-8") == markdown
+
+
+def test_markdown_escapes_html_and_table_separators(tmp_path: Path) -> None:
+    _, _, report = make_check_report(tmp_path)
+    report = report.model_copy(deep=True)
+    report.checks[0].message = "pipe | value <script>alert('x')</script>"
+    report.checks[0].source = "source|one"
+    report.sources[0].message = "line one\nline two & <b>bold</b>"
+    markdown = render_markdown(report)
+    assert "<script>" not in markdown
+    assert "&lt;script&gt;" in markdown
+    assert "pipe \\| value" in markdown
+    assert "source\\|one" in markdown
+    assert "line one <br> line two &amp; &lt;b&gt;bold&lt;/b&gt;" in markdown
+
+
+def test_markdown_empty_and_partial_reports(tmp_path: Path) -> None:
+    loaded = write_valid_config(tmp_path, nodes=False, inference=False, gateway=False)
+    snapshot = make_snapshot(
+        gpus=[],
+        runtimes=[],
+        gateways=[],
+        hosts=[],
+        prometheus=False,
+        sources=[],
+    )
+    report = build_report(ReportKind.CHECK, loaded, snapshot, checks=[])
+    markdown = render_markdown(report)
+    assert "**Overall status:** unknown" in markdown
+    assert "No sources were collected." in markdown
+    assert "No health checks were produced." in markdown
+    assert "No diagnostics were triggered." in markdown
+    assert "No capacity evidence was collected for this report." in markdown
+    assert "No metric records were collected." in markdown
+
+    capacity = build_capacity_report(loaded, snapshot, None, range_results={})
+    report = build_report(
+        ReportKind.CAPACITY, loaded, snapshot, capacity=capacity, checks=[]
+    )
+    markdown = render_markdown(report)
+    assert "### Capacity estimation: unavailable" in markdown
+    assert "No benchmark measurements were supplied." in markdown
+    assert "No additional capacity was estimated." in markdown
+    assert "| unavailable |" in markdown
+
+
+def test_markdown_redacts_credentials_and_never_contains_prompt_text(tmp_path: Path) -> None:
+    _, _, report = make_check_report(tmp_path)
+    report = report.model_copy(deep=True)
+    report.metrics[0].note = (
+        "failed https://user:swordfish@example.test/run?token=blazesecret "
+        "Authorization: Bearer deadbeef"
+    )
+    markdown = render_markdown(report)
+    assert "swordfish" not in markdown
+    assert "blazesecret" not in markdown
+    assert "deadbeef" not in markdown
+    assert "REDACTED" in markdown
+    assert "prompt" not in markdown.lower()
 
 
 def test_host_metric_metadata_in_report(tmp_path: Path) -> None:

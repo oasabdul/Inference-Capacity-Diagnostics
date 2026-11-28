@@ -119,8 +119,9 @@ Without a TTY, Rich emits plain text. JSON mode never emits Rich markup.
 
 ## JSON mode
 
-`--json` prints exactly one JSON document to stdout. With `--json --html FILE`, the HTML is written
-and the path is announced on stderr; stdout remains valid JSON.
+`--json` prints exactly one JSON document to stdout. With `--json --html FILE` or
+`--json --markdown FILE`, the file is written and the path is announced on stderr; stdout remains
+valid JSON.
 
 Config errors under `--json` print:
 
@@ -150,6 +151,30 @@ Config errors under `--json` print:
 - synthetic-fixture banner when the report mode is demo.
 
 HTML uses the exact same report model as JSON. No external assets are fetched.
+
+## Markdown report
+
+`check`, `diagnose`, `capacity`, `history`, and `health` accept `--markdown FILE` (the demo writes
+`report.md`). The Markdown is generated from the same `DiagnosticsReport` model as the terminal,
+JSON, and HTML outputs, so statuses, evidence, and provenance cannot drift between formats.
+
+It includes:
+
+- overall status, exit code, mode, generation time, and data provenance (with a synthetic-fixture
+  warning for demo reports);
+- summary counts and critical missing sources;
+- a value-provenance table defining `measured`, `derived`, `estimated`, and `unavailable`;
+- source statuses;
+- health checks with value, class, source, and threshold;
+- diagnostics with severity, evidence bullets, remediation, sources, and classification;
+- capacity estimation, benchmark compatibility, benchmark evidence, additional estimates, current
+  evidence, historical throughput, GPU evidence, observed rates, and trends;
+- history, collection warnings, limitations, and the full metric record table.
+
+Every value keeps its class column. Missing observations are printed as `unavailable`, never as
+zero. Free text and table cells are HTML-escaped, pipe characters and Markdown control characters
+are escaped, and credential-like URLs/Bearer tokens are redacted again at render time. The output is
+plain Markdown with no external assets or embedded HTML scripts.
 
 ## History
 

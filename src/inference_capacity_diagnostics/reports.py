@@ -1,7 +1,8 @@
-"""Terminal, JSON, and self-contained HTML report rendering."""
+"""Terminal, JSON, self-contained HTML, and Markdown report rendering."""
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -32,6 +33,7 @@ from .models import (
     SourceType,
     ValueClass,
 )
+from .utils import redact_text
 
 
 def build_report(
@@ -806,3 +808,625 @@ ul { margin-top: 0.3rem; }
 </body>
 </html>
 """
+
+
+_VALUE_CLASS_MEANINGS = {
+    ValueClass.MEASURED: "Observed directly from a configured source at collection time.",
+    ValueClass.DERIVED: "Computed from measured values; the source names the measurement path.",
+    ValueClass.ESTIMATED: "Capacity headroom inferred from benchmark evidence; never a live measurement.",
+    ValueClass.UNAVAILABLE: "No usable observation. This is not zero.",
+}
+
+
+def _md_inline(value: object) -> str:
+    """Escape a value for a single Markdown line or table cell.
+
+    HTML is escaped so a report cannot inject markup when rendered by a Markdown
+    viewer. Credentials are redacted as a second line of defence even if an
+    upstream collector missed them. Newlines are flattened.
+    """
+
+    if value is None:
+        return ""
+    text = redact_text(str(value))
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = " ".join(part.strip() for part in text.split("\n") if part.strip())
+    text = html.escape(text, quote=False)
+    text = text.replace("\\", "\\\\").replace("|", "\\|").replace("`", "\\`")
+    text = text.replace("*", "\\*").replace("_", "\\_")
+    return text
+
+
+def _md_cell(value: object) -> str:
+    """Escape a table cell, keeping intentional line breaks visible."""
+
+    if value is None:
+        return ""
+    text = redact_text(str(value))
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = html.escape(text, quote=False)
+    text = text.replace("\\", "\\\\").replace("|", "\\|").replace("`", "\\`")
+    text = text.replace("*", "\\*").replace("_", "\\_")
+    return " <br> ".join(part.strip() for part in text.split("\n") if part.strip())
+
+
+def _md_table(headers: list[str], rows: list[list[object]]) -> str:
+    lines = [
+        "| " + " | ".join(_md_cell(header) for header in headers) + " |",
+        "| " + " | ".join("---" for _ in headers) + " |",
+    ]
+    for row in rows:
+        lines.append("| " + " | ".join(_md_cell(cell) for cell in row) + " |")
+    return "\n".join(lines)
+
+
+def _md_bullets(items: list[str]) -> str:
+    return "\n".join(f"- {_md_inline(item)}" for item in items)
+
+
+def _value_class_counts(report: DiagnosticsReport) -> dict[ValueClass, int]:
+    counts = {value_class: 0 for value_class in ValueClass}
+
+    def add(value_class: ValueClass) -> None:
+        counts[value_class] += 1
+
+    for metric in report.metrics:
+        add(metric.value_class)
+    for check in report.checks:
+        add(check.value_class)
+    for diagnostic in report.diagnostics:
+        add(diagnostic.value_class)
+
+    capacity = report.capacity
+    if capacity is not None:
+        for collection in (
+            capacity.current,
+            capacity.gpu,
+            capacity.historical_throughput,
+            capacity.observed_rates,
+            capacity.estimation.benchmark_measurements,
+        ):
+            for value in collection:
+                add(value.value_class)
+        for value in (
+            capacity.estimation.additional_output_tokens_per_second,
+            capacity.estimation.additional_requests_per_second,
+            capacity.estimation.additional_concurrent_requests,
+        ):
+            if value is not None:
+                add(value.value_class)
+        for trend in (capacity.latency_trend, capacity.failure_trend):
+            if trend is not None:
+                add(trend.value_class)
+    return counts
+
+
+def _markdown_capacity(capacity: CapacityReport) -> list[str]:
+    estimation = capacity.estimation
+    lines = [
+        "## Capacity",
+        "",
+        f"### Capacity estimation: {_md_inline(estimation.status)}",
+        "",
+        _md_inline(estimation.statement),
+        "",
+        f"- **Reason:** {_md_inline(estimation.reason)}",
+    ]
+    if estimation.method:
+        lines.append(f"- **Method:** {_md_inline(estimation.method)}")
+    if estimation.benchmark_id:
+        lines.append(f"- **Benchmark ID:** {_md_inline(estimation.benchmark_id)}")
+    if estimation.benchmark_source:
+        lines.append(f"- **Benchmark source:** {_md_inline(estimation.benchmark_source)}")
+    if estimation.confidence is not None:
+        lines.append(
+            f"- **Confidence:** {_md_inline(estimation.confidence.level)} — "
+            f"{_md_inline(estimation.confidence.method)}"
+        )
+        lines.append(
+            f"- **Uncertainty:** {_md_inline(estimation.confidence.uncertainty)}"
+        )
+    lines.append("")
+
+    if estimation.compatibility:
+        lines += [
+            "### Benchmark compatibility",
+            "",
+            _md_table(
+                ["Check", "Status", "Message", "Evidence"],
+                [
+                    [item.id, item.status, item.message, item.evidence or ""]
+                    for item in estimation.compatibility
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += [
+            "### Benchmark compatibility",
+            "",
+            "No benchmark compatibility checks were recorded.",
+            "",
+        ]
+
+    if estimation.benchmark_measurements:
+        lines += [
+            "### Benchmark evidence",
+            "",
+            _md_table(
+                ["Measurement", "Value", "Unit", "Class", "Source"],
+                [
+                    [
+                        item.label,
+                        _format_value(item.value),
+                        item.unit,
+                        item.value_class.value,
+                        item.source,
+                    ]
+                    for item in estimation.benchmark_measurements
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += [
+            "### Benchmark evidence",
+            "",
+            "No benchmark measurements were supplied.",
+            "",
+        ]
+
+    estimates = [
+        value
+        for value in (
+            estimation.additional_output_tokens_per_second,
+            estimation.additional_requests_per_second,
+            estimation.additional_concurrent_requests,
+        )
+        if value is not None
+    ]
+    if estimates:
+        lines += [
+            "### Additional workload capacity (estimated)",
+            "",
+            _md_table(
+                ["Dimension", "Value", "Unit", "Class", "Note"],
+                [
+                    [
+                        value.label,
+                        _format_value(value.value),
+                        value.unit,
+                        value.value_class.value,
+                        value.note or "",
+                    ]
+                    for value in estimates
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += [
+            "### Additional workload capacity (estimated)",
+            "",
+            "No additional capacity was estimated.",
+            "",
+        ]
+
+    if estimation.conditions:
+        lines += [
+            "### Estimation conditions",
+            "",
+            _md_table(
+                ["Condition", "Value"],
+                [[key, value] for key, value in estimation.conditions.items()],
+            ),
+            "",
+        ]
+
+    lines += ["### Current capacity evidence", ""]
+    if capacity.current:
+        lines += [
+            _md_table(
+                ["Value", "Observed", "Unit", "Class", "Source", "Samples", "Note"],
+                [
+                    [
+                        value.label,
+                        _format_value(value.value),
+                        value.unit,
+                        value.value_class.value,
+                        value.source,
+                        value.sample_count if value.sample_count is not None else "",
+                        value.note or "",
+                    ]
+                    for value in capacity.current
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += ["No current capacity evidence was collected.", ""]
+
+    if capacity.historical_throughput:
+        lines += [
+            f"### Historical throughput · {_md_inline(capacity.window)}",
+            "",
+            _md_table(
+                ["Series", "Mean", "Unit", "Samples", "Class", "Note"],
+                [
+                    [
+                        value.label,
+                        _format_value(value.value),
+                        value.unit,
+                        value.sample_count if value.sample_count is not None else 0,
+                        value.value_class.value,
+                        value.note or "",
+                    ]
+                    for value in capacity.historical_throughput
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += [
+            f"### Historical throughput · {_md_inline(capacity.window)}",
+            "",
+            "No historical throughput was available for this window.",
+            "",
+        ]
+
+    if capacity.gpu:
+        lines += [
+            "### GPU evidence",
+            "",
+            _md_table(
+                ["Value", "Observed", "Unit", "Class", "Source"],
+                [
+                    [
+                        value.label,
+                        _format_value(value.value),
+                        value.unit,
+                        value.value_class.value,
+                        value.source,
+                    ]
+                    for value in capacity.gpu
+                ],
+            ),
+            "",
+        ]
+
+    if capacity.observed_rates:
+        lines += [
+            "### Observed rates",
+            "",
+            _md_table(
+                ["Rate", "Value", "Unit", "Class", "Source", "Samples", "Note"],
+                [
+                    [
+                        value.label,
+                        _format_value(value.value),
+                        value.unit,
+                        value.value_class.value,
+                        value.source,
+                        value.sample_count if value.sample_count is not None else "",
+                        value.note or "",
+                    ]
+                    for value in capacity.observed_rates
+                ],
+            ),
+            "",
+        ]
+
+    trends = [
+        trend
+        for trend in (capacity.latency_trend, capacity.failure_trend)
+        if trend is not None
+    ]
+    if trends:
+        lines += [
+            f"### Recent trends · {_md_inline(capacity.window)}",
+            "",
+            _md_table(
+                ["Metric", "First", "Last", "Mean", "Direction", "Samples", "Class"],
+                [
+                    [
+                        trend.label,
+                        _format_value(trend.first),
+                        _format_value(trend.last),
+                        _format_value(trend.mean),
+                        trend.direction,
+                        trend.sample_count,
+                        trend.value_class.value,
+                    ]
+                    for trend in trends
+                ],
+            ),
+            "",
+        ]
+    return lines
+
+
+def _markdown_history(report: DiagnosticsReport) -> list[str]:
+    history = report.history
+    if history is None:
+        return []
+    lines = [
+        "## History",
+        "",
+        f"Current window {_md_inline(history.window)} versus "
+        f"{_md_inline(history.previous_window)}.",
+        "",
+        f"- **Method:** {_md_inline(history.method)}",
+        f"- **Insufficient data:** {'true' if history.insufficient_data else 'false'}",
+        "",
+    ]
+    if history.series:
+        rows = []
+        for series in history.series:
+            change = (
+                f"{series.change_ratio * 100:+.1f}%"
+                if series.change_ratio is not None
+                else "unavailable"
+            )
+            rows.append(
+                [
+                    series.label,
+                    _format_value(series.current.mean),
+                    _format_value(series.previous.mean if series.previous else None),
+                    change,
+                    f"{series.current.sample_count} / "
+                    f"{series.previous.sample_count if series.previous else 0}",
+                    series.status.value,
+                    series.value_class.value,
+                    series.note or "",
+                ]
+            )
+        lines += [
+            _md_table(
+                [
+                    "Series",
+                    "Current mean",
+                    "Previous mean",
+                    "Change",
+                    "Samples (current / previous)",
+                    "Status",
+                    "Class",
+                    "Note",
+                ],
+                rows,
+            ),
+            "",
+        ]
+    else:
+        lines += ["No history series were returned.", ""]
+    return lines
+
+
+def render_markdown(report: DiagnosticsReport) -> str:
+    """Render a report as GitHub-flavoured Markdown.
+
+    The renderer consumes the same ``DiagnosticsReport`` model as the terminal,
+    JSON, and HTML outputs, so statuses, evidence, and value classes cannot
+    drift between formats.
+    """
+
+    lines = [
+        f"# Inference diagnostics — {_md_inline(report.kind.value)} report",
+        "",
+        f"- **Tool:** inference-capacity-diagnostics {_md_inline(report.tool_version)} "
+        f"(schema {_md_inline(report.schema_version)})",
+        f"- **Config:** {_md_inline(report.config_name)}",
+        f"- **Mode:** {_md_inline(report.mode.value)}",
+        f"- **Generated:** {_md_inline(report.generated_at)}",
+        "",
+    ]
+    if report.mode == RunMode.DEMO:
+        lines += [
+            "> **SYNTHETIC DEMO FIXTURE — NOT A LIVE MEASUREMENT**",
+            f"> {_md_inline(report.data_provenance)}",
+            "",
+        ]
+    else:
+        lines += [f"**Data provenance:** {_md_inline(report.data_provenance)}", ""]
+
+    lines += [
+        f"**Overall status:** {_md_inline(report.overall_status.value)} · "
+        f"exit code {report.exit_code}",
+        "",
+    ]
+
+    summary = report.summary
+    lines += [
+        "## Summary",
+        "",
+        _md_table(
+            ["Checks", "Diagnostics", "Sources"],
+            [
+                [
+                    f"{summary.checks_total} total · {summary.checks_error} error · "
+                    f"{summary.checks_warning} warning · {summary.checks_unknown} unknown",
+                    f"{summary.diagnostics_total} total · "
+                    f"{summary.diagnostics_critical} critical · "
+                    f"{summary.diagnostics_warning} warning",
+                    f"{summary.sources_total} total · {summary.sources_error} error · "
+                    f"{summary.sources_warning} warning · "
+                    f"{summary.sources_unknown} unknown",
+                ]
+            ],
+        ),
+        "",
+    ]
+    if summary.critical_sources_missing:
+        lines += ["### Critical sources missing", ""]
+        lines += [_md_bullets(summary.critical_sources_missing), ""]
+
+    counts = _value_class_counts(report)
+    lines += [
+        "## Value provenance",
+        "",
+        "Every reported value keeps its provenance class. `unavailable` means no usable "
+        "observation; it is never rendered as zero.",
+        "",
+        _md_table(
+            ["Class", "Meaning", "Records"],
+            [
+                [value_class.value, _VALUE_CLASS_MEANINGS[value_class], counts[value_class]]
+                for value_class in ValueClass
+            ],
+        ),
+        "",
+    ]
+
+    lines += ["## Sources", ""]
+    if report.sources:
+        lines += [
+            _md_table(
+                ["Source", "Type", "Status", "Target", "Message"],
+                [
+                    [
+                        source.name,
+                        source.type.value,
+                        source.status.value,
+                        source.target or "",
+                        source.message,
+                    ]
+                    for source in report.sources
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += ["No sources were collected.", ""]
+
+    lines += ["## Health checks", ""]
+    if report.checks:
+        lines += [
+            _md_table(
+                [
+                    "Status",
+                    "Check",
+                    "Category",
+                    "Message",
+                    "Value",
+                    "Class",
+                    "Source",
+                    "Threshold",
+                ],
+                [
+                    [
+                        check.status.value,
+                        check.id,
+                        check.category,
+                        check.message,
+                        _format_value(check.value),
+                        check.value_class.value,
+                        check.source,
+                        check.threshold or "",
+                    ]
+                    for check in report.checks
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += ["No health checks were produced.", ""]
+
+    lines += ["## Diagnostics", ""]
+    if report.diagnostics:
+        for diagnostic in report.diagnostics:
+            lines += [
+                f"### {_md_inline(diagnostic.severity.value.upper())} — "
+                f"{_md_inline(diagnostic.rule_id)}: {_md_inline(diagnostic.title)}",
+                "",
+                f"**Message:** {_md_inline(diagnostic.message)}",
+                "",
+            ]
+            if diagnostic.evidence:
+                lines += ["**Evidence:**", ""]
+                lines += [_md_bullets(diagnostic.evidence), ""]
+            lines += [
+                f"**Remediation:** {_md_inline(diagnostic.remediation)}",
+                "",
+                f"**Classification:** {_md_inline(diagnostic.value_class.value)} "
+                f"(measured: {'true' if diagnostic.measured else 'false'})",
+                "",
+            ]
+            if diagnostic.sources:
+                lines += [
+                    f"**Sources:** {_md_inline('; '.join(diagnostic.sources))}",
+                    "",
+                ]
+    else:
+        lines += ["No diagnostics were triggered.", ""]
+
+    if report.capacity is not None:
+        lines += _markdown_capacity(report.capacity)
+    else:
+        lines += [
+            "## Capacity",
+            "",
+            "No capacity evidence was collected for this report.",
+            "",
+        ]
+
+    lines += _markdown_history(report)
+
+    if report.warnings:
+        lines += ["## Collection warnings", ""]
+        lines += [_md_bullets(report.warnings), ""]
+
+    lines += ["## Limitations and provenance", ""]
+    if report.limitations:
+        lines += [_md_bullets(report.limitations), ""]
+    else:
+        lines += ["No additional limitations were recorded.", ""]
+
+    lines += ["## Metric records", ""]
+    if report.metrics:
+        lines += [
+            f"{len(report.metrics)} records. Every record carries its source and "
+            "measured/derived/estimated/unavailable class.",
+            "",
+            _md_table(
+                [
+                    "Entity",
+                    "Key",
+                    "Value",
+                    "Unit",
+                    "Class",
+                    "Source",
+                    "Query",
+                    "Samples",
+                    "Note",
+                ],
+                [
+                    [
+                        metric.entity,
+                        metric.key,
+                        _format_value(metric.value),
+                        metric.unit,
+                        metric.value_class.value,
+                        metric.source,
+                        metric.query or "",
+                        metric.sample_count if metric.sample_count is not None else "",
+                        metric.note or "",
+                    ]
+                    for metric in report.metrics
+                ],
+            ),
+            "",
+        ]
+    else:
+        lines += ["No metric records were collected.", ""]
+
+    lines += [
+        f"Report schema {_md_inline(report.schema_version)}. No external assets are loaded.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_markdown_report(report: DiagnosticsReport, path: str | Path) -> Path:
+    destination = Path(path).expanduser()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(render_markdown(report), encoding="utf-8")
+    return destination

@@ -105,6 +105,6 @@ file itself still contains the secret.
 ## Reporting a vulnerability
 
 Do not open a public issue. Use a private GitHub security advisory for
-`oasabdul/inference-capacity-diagnostics` or contact the repository owner through the private
+`oasabdul/Inference-Capacity-Diagnostics` or contact the repository owner through the private
 infrastructure channel. Include the version, affected command, configuration shape (secrets
 redacted), and a minimal reproduction. See [SECURITY.md](../SECURITY.md).

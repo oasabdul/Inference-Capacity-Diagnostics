@@ -18,6 +18,7 @@ def test_demo_produces_labelled_offline_reports(tmp_path: Path) -> None:
         "benchmark.json",
         "report.json",
         "report.html",
+        "report.md",
         "fixtures/prometheus_series.json",
         "fixtures/prometheus_ranges.json",
         "fixtures/runtime_vllm_metrics.txt",
@@ -37,6 +38,10 @@ def test_demo_produces_labelled_offline_reports(tmp_path: Path) -> None:
     assert "SYNTHETIC DEMO FIXTURE" in html
     assert "no value is a live measurement" in html.lower()
     assert "<script" not in html.lower()
+    markdown = artifacts.markdown_path.read_text(encoding="utf-8")
+    assert "SYNTHETIC DEMO FIXTURE" in markdown
+    assert "NOT A LIVE MEASUREMENT" in markdown
+    assert "### Capacity estimation: available" in markdown
     assert artifacts.report.mode == RunMode.DEMO
 
 

@@ -116,6 +116,57 @@ def test_window_argument_is_validated(tmp_path: Path) -> None:
     assert "invalid --window" in result.stderr
 
 
+def test_check_markdown_option_writes_report(tmp_path: Path) -> None:
+    config = write_valid_config(
+        tmp_path,
+        prometheus_url="http://127.0.0.1:9",
+        nodes=False,
+        inference=False,
+        gateway=False,
+    )
+    output = tmp_path / "reports" / "check.md"
+    result = runner.invoke(
+        app,
+        ["check", "--config", str(config.path), "--markdown", str(output)],
+        env={"PROMETHEUS_URL": "http://127.0.0.1:9", "PAI_CONFIG_FILE": ""},
+    )
+    assert result.exit_code == 4
+    assert output.is_file()
+    markdown = output.read_text(encoding="utf-8")
+    assert markdown.startswith("# Inference diagnostics — check report")
+    assert "**Overall status:** unknown" in markdown
+    assert "## Sources" in markdown
+    assert "Markdown report written to" in result.stdout
+
+
+def test_json_with_markdown_keeps_stdout_valid(tmp_path: Path) -> None:
+    config = write_valid_config(
+        tmp_path,
+        prometheus_url="http://127.0.0.1:9",
+        nodes=False,
+        inference=False,
+        gateway=False,
+    )
+    output = tmp_path / "diagnose.md"
+    result = runner.invoke(
+        app,
+        ["diagnose", "--config", str(config.path), "--json", "--markdown", str(output)],
+        env={"PROMETHEUS_URL": "http://127.0.0.1:9", "PAI_CONFIG_FILE": ""},
+    )
+    assert result.exit_code == 4
+    payload = json.loads(result.stdout)
+    assert payload["kind"] == "diagnose"
+    assert "Markdown report written to" in result.stderr
+    assert output.is_file()
+
+
+def test_report_commands_advertise_markdown_option() -> None:
+    for command in ("check", "diagnose", "capacity", "history", "health"):
+        result = runner.invoke(app, [command, "--help"])
+        assert result.exit_code == 0, command
+        assert "--markdown" in result.stdout, command
+
+
 def test_demo_command_creates_artifacts(tmp_path: Path) -> None:
     output = tmp_path / "cli-demo"
     started = time.time()
@@ -125,6 +176,7 @@ def test_demo_command_creates_artifacts(tmp_path: Path) -> None:
     assert elapsed < 30
     assert (output / "report.json").is_file()
     assert (output / "report.html").is_file()
+    assert (output / "report.md").is_file()
     assert "SYNTHETIC FIXTURES" in result.stdout
     payload = json.loads((output / "report.json").read_text(encoding="utf-8"))
     assert payload["mode"] == "demo"

@@ -4,8 +4,8 @@
 
 `inference-capacity-diagnostics` is a read-only diagnostic CLI. It gathers evidence from NVIDIA
 GPUs, hosts, inference runtimes, API gateways, and Prometheus; evaluates health checks and diagnostic
-rules; and renders terminal/JSON/HTML reports. It does not start models, mutate Prometheus, change
-GPU settings, or implement a metrics server.
+rules; and renders terminal/JSON/HTML/Markdown reports. It does not start models, mutate Prometheus,
+change GPU settings, or implement a metrics server.
 
 The central design constraint is provenance honesty:
 
@@ -43,10 +43,10 @@ The central design constraint is provenance honesty:
                                   v
                          DiagnosticsReport
                                   |
-              +-------------------+-------------------+
-              |                   |                   |
-              v                   v                   v
-          Rich terminal       stable JSON       self-contained HTML
+              +-------------------+-------------------+-------------------+
+              |                   |                   |                   |
+              v                   v                   v                   v
+          Rich terminal       stable JSON       self-contained HTML     Markdown
 ```
 
 ## Modules
@@ -66,7 +66,7 @@ The central design constraint is provenance honesty:
 | `diagnostics.py` | Evidence-based diagnostic rules with remediation |
 | `capacity.py` | Current evidence, historical ranges, benchmark compatibility, estimation |
 | `history.py` | Prometheus range comparison for history |
-| `reports.py` | JSON, terminal, and HTML rendering; metric flattening |
+| `reports.py` | JSON, terminal, HTML, and Markdown rendering; metric flattening |
 | `demo.py` | Offline fixture server and demo orchestration |
 | `cli.py` | Typer command surface and exit codes |
 
@@ -158,8 +158,9 @@ The report is a single Pydantic object. It contains:
 - optional capacity and history sections;
 - limitations and warnings.
 
-JSON is the canonical machine format. HTML is rendered from the same model and loads no external
-assets. Terminal rendering is a presentation layer only.
+JSON is the canonical machine format. HTML and Markdown are rendered from the same model; HTML
+loads no external assets, and Markdown escapes table content and HTML and redacts credential-like
+text at render time. Terminal rendering is a presentation layer only.
 
 ## Failure handling
 

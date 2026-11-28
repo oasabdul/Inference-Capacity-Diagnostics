@@ -3,9 +3,9 @@
 Diagnostics and evidence-based capacity reporting for private GPU inference infrastructure.
 
 `inference-diagnostics` collects GPU, host, inference-runtime, gateway, and Prometheus
-evidence; runs health checks and diagnostic rules; writes terminal, JSON, and
-self-contained HTML reports; and estimates additional workload capacity only when a
-validated benchmark file supports the claim.
+evidence; runs health checks and diagnostic rules; writes terminal, JSON,
+self-contained HTML, and Markdown reports; and estimates additional workload capacity
+only when a validated benchmark file supports the claim.
 
 The tool is deliberately conservative: every value carries `measured`, `derived`,
 `estimated`, or `unavailable` provenance. Missing data is never rendered as zero and
@@ -54,8 +54,9 @@ benchmark evidence — an estimated additional workload capacity.
   reasons are explicit.
 - **Historical Prometheus comparison**: `query_range` over current and previous windows
   with documented step selection and insufficient-data marking.
-- **Reports**: Rich terminal, stable JSON, and self-contained HTML. Credentials in URLs
-  are redacted.
+- **Reports**: Rich terminal, stable JSON, self-contained HTML, and Markdown. All formats
+  use the same report model; credentials in URLs are redacted and Markdown output is
+  HTML-escaped.
 - **Offline demo** with packaged fixtures and a loopback mock HTTP server; no GPU,
   Docker, or Prometheus needed.
 
@@ -76,7 +77,7 @@ CollectorRunner
 Snapshot (GPU / host / runtime / gateway / Prometheus state + SourceStatus)
         |
         +--> health checks ---------+
-        +--> diagnostic rules ------+--> report builder --> terminal / JSON / HTML
+        +--> diagnostic rules ------+--> report builder --> terminal / JSON / HTML / Markdown
         +--> capacity evidence -----+
         +--> history range queries -+
 ```
@@ -94,8 +95,8 @@ uv run inference-diagnostics demo
 ```
 
 The demo writes `diagnostics-demo/report.json`, `diagnostics-demo/report.html`,
-`diagnostics-demo/config.yaml`, a synthetic benchmark file, and fixture copies. Every
-artifact says **synthetic fixture, not a live measurement**.
+`diagnostics-demo/report.md`, `diagnostics-demo/config.yaml`, a synthetic benchmark file,
+and fixture copies. Every artifact says **synthetic fixture, not a live measurement**.
 
 For a real deployment:
 
@@ -107,6 +108,8 @@ uv run inference-diagnostics check --config examples/config.example.yaml
 uv run inference-diagnostics diagnose --config examples/config.example.yaml
 uv run inference-diagnostics capacity --config examples/config.example.yaml \
   --benchmark examples/fixtures/benchmark.example.json --html capacity-report.html
+uv run inference-diagnostics capacity --config examples/config.example.yaml \
+  --benchmark examples/fixtures/benchmark.example.json --markdown capacity-report.md
 uv run inference-diagnostics history --config examples/config.example.yaml --window 6h
 ```
 
@@ -181,11 +184,11 @@ See [docs/configuration.md](docs/configuration.md) for every field and validatio
 ## Usage
 
 ```text
-inference-diagnostics check --config CONFIG [--json] [--html FILE]
-inference-diagnostics diagnose --config CONFIG [--json]
-inference-diagnostics capacity --config CONFIG [--benchmark FILE] [--json] [--html FILE]
-inference-diagnostics history --config CONFIG --window 1h|6h|24h|7d [--json]
-inference-diagnostics health --config CONFIG [--json]
+inference-diagnostics check --config CONFIG [--json] [--html FILE] [--markdown FILE]
+inference-diagnostics diagnose --config CONFIG [--json] [--markdown FILE]
+inference-diagnostics capacity --config CONFIG [--benchmark FILE] [--json] [--html FILE] [--markdown FILE]
+inference-diagnostics history --config CONFIG --window 1h|6h|24h|7d [--json] [--markdown FILE]
+inference-diagnostics health --config CONFIG [--json] [--markdown FILE]
 inference-diagnostics validate --config CONFIG [--json]
 inference-diagnostics demo [--output DIR]
 inference-diagnostics version

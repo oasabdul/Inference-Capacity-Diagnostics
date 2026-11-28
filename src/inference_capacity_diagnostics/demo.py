@@ -30,7 +30,7 @@ from .config import DiagnosticsConfig, load_config
 from .diagnostics import run_diagnostics
 from .models import DiagnosticsReport, ReportKind, RunMode
 from .queries import history_definitions, query_definitions
-from .reports import build_report, render_html, render_json
+from .reports import build_report, render_html, render_json, render_markdown
 from .utils import utc_now_rfc3339
 
 DEMO_DIR = Path("diagnostics-demo")
@@ -43,6 +43,7 @@ class DemoArtifacts:
     benchmark_path: Path
     json_path: Path
     html_path: Path
+    markdown_path: Path
     report: DiagnosticsReport
 
 
@@ -309,8 +310,10 @@ def run_demo(output: str | Path | None = None) -> DemoArtifacts:
         )
         json_path = destination / "report.json"
         html_path = destination / "report.html"
+        markdown_path = destination / "report.md"
         json_path.write_text(render_json(report), encoding="utf-8")
         html_path.write_text(render_html(report), encoding="utf-8")
+        markdown_path.write_text(render_markdown(report), encoding="utf-8")
         (destination / "README.md").write_text(_demo_readme(destination), encoding="utf-8")
         return DemoArtifacts(
             output_dir=destination,
@@ -318,6 +321,7 @@ def run_demo(output: str | Path | None = None) -> DemoArtifacts:
             benchmark_path=benchmark_path,
             json_path=json_path,
             html_path=html_path,
+            markdown_path=markdown_path,
             report=report,
         )
     finally:
@@ -338,6 +342,7 @@ Files:
 - `report.json` — machine-readable capacity report with checks, diagnostics,
   metrics, sources, and the benchmark-based estimate.
 - `report.html` — self-contained HTML version of the same report.
+- `report.md` — Markdown version of the same report for tickets and pull requests.
 - `config.yaml` — the demonstration configuration. Its `127.0.0.1` URLs pointed
   at an ephemeral mock server that is stopped after the demo; rerun `demo` to
   recreate a live mock environment.

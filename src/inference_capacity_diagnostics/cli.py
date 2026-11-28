@@ -22,6 +22,7 @@ from .reports import (
     render_json,
     render_terminal,
     write_html_report,
+    write_markdown_report,
 )
 from .utils import redact_text, utc_now_rfc3339
 
@@ -88,23 +89,34 @@ def _emit(
     *,
     json_output: bool,
     html_path: Path | None = None,
+    markdown_path: Path | None = None,
 ) -> None:
+    written_html = None
+    written_markdown = None
     if html_path is not None:
         try:
-            written = write_html_report(report, html_path)
+            written_html = write_html_report(report, html_path)
         except OSError as exc:
             typer.echo(f"cannot write HTML report: {exc}", err=True)
             raise typer.Exit(code=4) from exc
-    else:
-        written = None
+    if markdown_path is not None:
+        try:
+            written_markdown = write_markdown_report(report, markdown_path)
+        except OSError as exc:
+            typer.echo(f"cannot write Markdown report: {exc}", err=True)
+            raise typer.Exit(code=4) from exc
     if json_output:
         typer.echo(render_json(report))
-        if written is not None:
-            typer.echo(f"HTML report written to {written}", err=True)
+        if written_html is not None:
+            typer.echo(f"HTML report written to {written_html}", err=True)
+        if written_markdown is not None:
+            typer.echo(f"Markdown report written to {written_markdown}", err=True)
         return
     render_terminal(report, console)
-    if written is not None:
-        console.print(f"[dim]HTML report written to {written}[/dim]")
+    if written_html is not None:
+        console.print(f"[dim]HTML report written to {written_html}[/dim]")
+    if written_markdown is not None:
+        console.print(f"[dim]Markdown report written to {written_markdown}[/dim]")
 
 
 @app.command()
@@ -114,6 +126,7 @@ def check(
     ),
     json_output: bool = typer.Option(False, "--json", help="Print stable JSON instead of a table."),
     html: Path | None = typer.Option(None, "--html", help="Write a self-contained HTML report."),
+    markdown: Path | None = typer.Option(None, "--markdown", help="Write a Markdown report."),
 ) -> None:
     """Run health checks and print a report."""
 
@@ -121,7 +134,7 @@ def check(
     snapshot = _collect(loaded)
     checks = build_checks(loaded.config.spec, snapshot)
     report = build_report(ReportKind.CHECK, loaded, snapshot, checks=checks)
-    _emit(report, json_output=json_output, html_path=html)
+    _emit(report, json_output=json_output, html_path=html, markdown_path=markdown)
     raise typer.Exit(code=report.exit_code)
 
 
@@ -131,6 +144,7 @@ def diagnose(
         None, "--config", "-c", envvar="PAI_CONFIG_FILE", help="DiagnosticsConfig YAML path."
     ),
     json_output: bool = typer.Option(False, "--json", help="Print stable JSON instead of a table."),
+    markdown: Path | None = typer.Option(None, "--markdown", help="Write a Markdown report."),
 ) -> None:
     """Run diagnostic rules with evidence and remediation."""
 
@@ -145,7 +159,7 @@ def diagnose(
         checks=checks,
         diagnostics=diagnostics,
     )
-    _emit(report, json_output=json_output)
+    _emit(report, json_output=json_output, markdown_path=markdown)
     raise typer.Exit(code=report.exit_code)
 
 
@@ -161,6 +175,7 @@ def capacity(
     ),
     json_output: bool = typer.Option(False, "--json", help="Print stable JSON instead of a table."),
     html: Path | None = typer.Option(None, "--html", help="Write a self-contained HTML report."),
+    markdown: Path | None = typer.Option(None, "--markdown", help="Write a Markdown report."),
 ) -> None:
     """Report current evidence and estimate additional capacity from a benchmark."""
 
@@ -178,7 +193,7 @@ def capacity(
         diagnostics=diagnostics,
         capacity=capacity_report,
     )
-    _emit(report, json_output=json_output, html_path=html)
+    _emit(report, json_output=json_output, html_path=html, markdown_path=markdown)
     raise typer.Exit(code=report.exit_code)
 
 
@@ -203,6 +218,7 @@ def history(
         case_sensitive=False,
     ),
     json_output: bool = typer.Option(False, "--json", help="Print stable JSON instead of a table."),
+    markdown: Path | None = typer.Option(None, "--markdown", help="Write a Markdown report."),
 ) -> None:
     """Compare current and previous Prometheus range windows."""
 
@@ -224,7 +240,7 @@ def history(
     )
     history_report = build_history_report(loaded, snapshot, window)
     report = build_report(ReportKind.HISTORY, loaded, snapshot, history=history_report)
-    _emit(report, json_output=json_output)
+    _emit(report, json_output=json_output, markdown_path=markdown)
     raise typer.Exit(code=report.exit_code)
 
 
@@ -234,13 +250,14 @@ def health(
         None, "--config", "-c", envvar="PAI_CONFIG_FILE", help="DiagnosticsConfig YAML path."
     ),
     json_output: bool = typer.Option(False, "--json", help="Print stable JSON instead of a table."),
+    markdown: Path | None = typer.Option(None, "--markdown", help="Write a Markdown report."),
 ) -> None:
     """Probe configured data sources and report source health."""
 
     loaded = _load(config, json_output)
     snapshot = _collect(loaded)
     report = build_health_report(loaded, snapshot)
-    _emit(report, json_output=json_output)
+    _emit(report, json_output=json_output, markdown_path=markdown)
     raise typer.Exit(code=report.exit_code)
 
 
@@ -299,7 +316,8 @@ def _demo_output(artifacts: DemoArtifacts, console: Console) -> None:
         f"{artifacts.config_path}\n"
         f"{artifacts.benchmark_path}\n"
         f"{artifacts.json_path}\n"
-        f"{artifacts.html_path}"
+        f"{artifacts.html_path}\n"
+        f"{artifacts.markdown_path}"
     )
     console.print(
         "[bold magenta]DEMO — SYNTHETIC FIXTURES, NOT LIVE MEASUREMENTS[/bold magenta]"

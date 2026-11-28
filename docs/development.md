@@ -36,7 +36,7 @@ inference-capacity-diagnostics/
     diagnostics.py        # rules with remediation
     capacity.py           # evidence + benchmark estimator
     history.py            # query_range comparison
-    reports.py            # Rich/JSON/HTML rendering
+    reports.py            # Rich/JSON/HTML/Markdown rendering
     demo.py               # offline fixture server
     cli.py                # Typer commands
     demo_data/            # packaged synthetic fixtures

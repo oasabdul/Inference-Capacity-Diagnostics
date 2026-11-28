@@ -3,11 +3,11 @@
 ## Command surface
 
 ```text
-inference-diagnostics check --config CONFIG [--json] [--html FILE]
-inference-diagnostics diagnose --config CONFIG [--json]
-inference-diagnostics capacity --config CONFIG [--benchmark FILE] [--json] [--html FILE]
-inference-diagnostics history --config CONFIG --window 1h|6h|24h|7d [--json]
-inference-diagnostics health --config CONFIG [--json]
+inference-diagnostics check --config CONFIG [--json] [--html FILE] [--markdown FILE]
+inference-diagnostics diagnose --config CONFIG [--json] [--markdown FILE]
+inference-diagnostics capacity --config CONFIG [--benchmark FILE] [--json] [--html FILE] [--markdown FILE]
+inference-diagnostics history --config CONFIG --window 1h|6h|24h|7d [--json] [--markdown FILE]
+inference-diagnostics health --config CONFIG [--json] [--markdown FILE]
 inference-diagnostics validate --config CONFIG [--json]
 inference-diagnostics demo [--output DIR]
 inference-diagnostics version
@@ -47,10 +47,12 @@ rule set.
 inference-diagnostics check --config config.yaml
 inference-diagnostics check --config config.yaml --json > check.json
 inference-diagnostics check --config config.yaml --html check-report.html
+inference-diagnostics check --config config.yaml --markdown check-report.md
 ```
 
 Use this for a periodic operator snapshot. JSON contains all metric records, sources, checks, query
-texts, sample counts, and the overall status.
+texts, sample counts, and the overall status. `--markdown` writes the same report model as a
+GitHub-flavoured Markdown file suitable for a ticket, pull request, or incident note.
 
 ## `diagnose`
 
@@ -59,6 +61,7 @@ Runs health checks and diagnostic rules with evidence and remediation.
 ```bash
 inference-diagnostics diagnose --config config.yaml
 inference-diagnostics diagnose --config config.yaml --json > diagnose.json
+inference-diagnostics diagnose --config config.yaml --markdown diagnose.md
 ```
 
 Each diagnostic includes:
@@ -83,7 +86,12 @@ loads benchmark evidence if configured or supplied.
 inference-diagnostics capacity --config config.yaml --json > capacity.json
 inference-diagnostics capacity --config config.yaml \
   --benchmark evidence/benchmark.json --html capacity-report.html
+inference-diagnostics capacity --config config.yaml \
+  --benchmark evidence/benchmark.json --markdown capacity-report.md
 ```
+
+`--html` and `--markdown` may be combined with each other and with `--json`; when `--json` is used,
+stdout remains a single JSON document and written report paths are announced on stderr.
 
 Without benchmark evidence:
 
@@ -158,8 +166,8 @@ Default output: `./diagnostics-demo/`.
 
 Artifacts:
 
-- `report.json`, `report.html` — capacity report with checks, diagnostics, metrics, sources, and
-  benchmark estimate;
+- `report.json`, `report.html`, `report.md` — capacity report with checks, diagnostics, metrics,
+  sources, and benchmark estimate in machine-readable, HTML, and Markdown form;
 - `config.yaml` — demo config (ephemeral loopback mock URLs);
 - `benchmark.json` — synthetic validated benchmark evidence;
 - `fixtures/` — synthetic payloads used by the mock server;

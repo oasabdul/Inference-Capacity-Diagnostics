@@ -46,7 +46,7 @@ If prerequisites are absent, the tests skip rather than fail.
 | Diagnostics | memory, hardware errors, thermal (derived/hedged), queue+latency, runtime failure, storage, utilization, failure spike, not-evaluable rules, no false findings |
 | Capacity | no benchmark unavailable, compatible estimate, condition/confidence/uncertainty, incompatible engine/GPU/count/model/version, unvalidated/unsaturated refusal, missing current throughput, current > benchmark refusal, historical ranges |
 | History | current vs previous windows, step selection, insufficient data, missing series, timeout |
-| Reports | JSON schema/provenance, unavailable not zero, self-contained HTML, terminal, capacity estimates, redaction |
+| Reports | JSON schema/provenance, unavailable not zero, self-contained HTML, Markdown content/escaping/redaction, terminal, capacity estimates, redaction |
 | CLI/demo | version, validate, config error exit 3, missing sources exit 4, history, window validation, demo artifacts and synthetic labelling |
 | Security | URL userinfo/query redaction, bearer redaction, redacted config payload |
 
@@ -89,6 +89,8 @@ future coverage; the important condition is zero failures and no collection erro
 - For absent data, assert `value is None` and `value_class == unavailable`; never assert zero.
 - For capacity refusals, assert the reason and no numeric estimate.
 - For HTML, assert self-containment (no `<script`/`<link`) and demo provenance.
+- For Markdown, assert required sections, escaped HTML/table separators, empty/partial rendering,
+  unavailable values, and credential redaction.
 - Use `MockPrometheus`/`respx` rather than contacting public URLs.
 - Mark any hardware or live-service test and include skip conditions.
 

@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Markdown report output via `--markdown FILE` for `check`, `diagnose`, `capacity`, `history`, and
+  `health`, plus `report.md` in demo artifacts. Markdown uses the same report model as terminal,
+  JSON, and HTML output and includes overall/source statuses, checks, diagnostics with
+  severity/evidence/remediation, capacity and benchmark evidence, provenance classes, history, and
+  limitations. Values are HTML-escaped and credentials are redacted at render time.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -56,5 +64,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   performance model.
 - No automatic retries, no log ingestion, and no control actions.
 
-[Unreleased]: https://github.com/oasabdul/inference-capacity-diagnostics/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/oasabdul/inference-capacity-diagnostics/releases/tag/v0.1.0
+[Unreleased]: https://github.com/oasabdul/Inference-Capacity-Diagnostics/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/oasabdul/Inference-Capacity-Diagnostics/releases/tag/v0.1.0
