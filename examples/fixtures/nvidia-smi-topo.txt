@@ -1,0 +1,4 @@
+        GPU0    GPU1    NIC0    CPU Affinity    NUMA Affinity
+GPU0     X      NV18    NV18    0-63            0
+GPU1    NV18     X      NV18    64-127          1
+NIC0    NV18    NV18     X

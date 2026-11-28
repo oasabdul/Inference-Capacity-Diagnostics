@@ -1,0 +1,21 @@
+# SYNTHETIC DEMO FIXTURE - not a live measurement.
+# These metric families are the private gateway's documented pai_gateway_* contract.
+# TYPE pai_gateway_requests_total counter
+pai_gateway_requests_total{status="success",upstream="vllm-main"} 985000
+pai_gateway_requests_total{status="error",upstream="vllm-main"} 13000
+# TYPE pai_gateway_request_duration_seconds histogram
+pai_gateway_request_duration_seconds_bucket{le="0.1"} 5000
+pai_gateway_request_duration_seconds_bucket{le="0.25"} 35000
+pai_gateway_request_duration_seconds_bucket{le="0.5"} 180000
+pai_gateway_request_duration_seconds_bucket{le="0.75"} 500000
+pai_gateway_request_duration_seconds_bucket{le="1.0"} 850000
+pai_gateway_request_duration_seconds_bucket{le="1.5"} 960000
+pai_gateway_request_duration_seconds_bucket{le="2.5"} 995000
+pai_gateway_request_duration_seconds_bucket{le="5.0"} 999500
+pai_gateway_request_duration_seconds_bucket{le="+Inf"} 998000
+pai_gateway_request_duration_seconds_sum 700000
+pai_gateway_request_duration_seconds_count 998000
+# TYPE pai_gateway_in_flight_requests gauge
+pai_gateway_in_flight_requests 21
+# TYPE pai_gateway_upstream_up gauge
+pai_gateway_upstream_up{upstream="vllm-main"} 1

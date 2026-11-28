@@ -1,0 +1,51 @@
+# SYNTHETIC DEMO FIXTURE - not a live measurement.
+# Metric family names reflect documented vLLM Prometheus export names.
+# HELP vllm:num_requests_running Number of requests currently running.
+# TYPE vllm:num_requests_running gauge
+vllm:num_requests_running{model_name="Qwen/Qwen2.5-7B-Instruct"} 19
+# HELP vllm:num_requests_waiting Number of requests waiting in the queue.
+# TYPE vllm:num_requests_waiting gauge
+vllm:num_requests_waiting{model_name="Qwen/Qwen2.5-7B-Instruct"} 12
+# HELP vllm:gpu_cache_usage_perc GPU KV-cache usage ratio.
+# TYPE vllm:gpu_cache_usage_perc gauge
+vllm:gpu_cache_usage_perc{model_name="Qwen/Qwen2.5-7B-Instruct"} 0.97
+# HELP vllm:generation_tokens_total Cumulative generation tokens.
+# TYPE vllm:generation_tokens_total counter
+vllm:generation_tokens_total{model_name="Qwen/Qwen2.5-7B-Instruct"} 24000000
+# HELP vllm:prompt_tokens_total Cumulative prompt tokens.
+# TYPE vllm:prompt_tokens_total counter
+vllm:prompt_tokens_total{model_name="Qwen/Qwen2.5-7B-Instruct"} 60000000
+# HELP vllm:request_success_total Cumulative successful requests.
+# TYPE vllm:request_success_total counter
+vllm:request_success_total{model_name="Qwen/Qwen2.5-7B-Instruct"} 128000
+# HELP vllm:e2e_request_latency_seconds End-to-end request latency.
+# TYPE vllm:e2e_request_latency_seconds histogram
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.1"} 100
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.25"} 500
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.5"} 2000
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.75"} 5000
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="1.0"} 8500
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="1.5"} 9500
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="2.5"} 9900
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="5.0"} 9990
+vllm:e2e_request_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="+Inf"} 10000
+vllm:e2e_request_latency_seconds_sum{model_name="Qwen/Qwen2.5-7B-Instruct"} 8700
+vllm:e2e_request_latency_seconds_count{model_name="Qwen/Qwen2.5-7B-Instruct"} 10000
+# TYPE vllm:time_to_first_token_seconds histogram
+vllm:time_to_first_token_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.05"} 100
+vllm:time_to_first_token_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.1"} 900
+vllm:time_to_first_token_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.25"} 7000
+vllm:time_to_first_token_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.5"} 9700
+vllm:time_to_first_token_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="1.0"} 9990
+vllm:time_to_first_token_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="+Inf"} 10000
+vllm:time_to_first_token_seconds_count{model_name="Qwen/Qwen2.5-7B-Instruct"} 10000
+# TYPE vllm:inter_token_latency_seconds histogram
+vllm:inter_token_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.01"} 1000
+vllm:inter_token_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.025"} 6000
+vllm:inter_token_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.05"} 9300
+vllm:inter_token_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="0.1"} 9990
+vllm:inter_token_latency_seconds_bucket{model_name="Qwen/Qwen2.5-7B-Instruct",le="+Inf"} 10000
+vllm:inter_token_latency_seconds_count{model_name="Qwen/Qwen2.5-7B-Instruct"} 10000
+# HELP process_start_time_seconds Start time of the runtime process.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1764200000.0

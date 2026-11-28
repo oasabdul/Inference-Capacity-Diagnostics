@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-28
+
+### Added
+
+- Initial `inference-diagnostics` CLI with `check`, `diagnose`, `capacity`, `history`, `health`,
+  `validate`, `demo`, and `version` commands.
+- Strict `pai/v1` `DiagnosticsConfig` schema with environment interpolation, unknown-key rejection,
+  URL/path/name/threshold validation, and `PROMETHEUS_URL` override.
+- Local `nvidia-smi` collector for GPU, memory, utilization, temperature, power, clocks, driver,
+  CUDA, XID (where available), and topology evidence.
+- Prometheus HTTP API collectors for DCGM, Node Exporter, vLLM, SGLang, Triton, and
+  `pai_gateway_*` metric families, with explicit empty/malformed/timeout handling.
+- Runtime collectors for health, readiness, model listing, metrics, and optional version.
+- Gateway collectors for health, readiness, `pai_gateway_*` metrics, upstream health, and latency.
+- Optional psutil host collection.
+- Health checks for GPU, host, storage, network, runtime, gateway, and Prometheus/exporters.
+- Diagnostic rules with evidence and remediation for memory exhaustion, hardware errors, thermal
+  throttling, model-loading failure, queue/latency pressure, runtime failure, recent restart,
+  connectivity, storage, unexpected utilization, failure spikes, and Prometheus/DCGM availability.
+- Capacity evidence report with active/queued requests, output throughput, historical throughput,
+  latency/failure trends, observed rates, and per-GPU utilization/memory.
+- Benchmark-gated capacity estimation requiring validated, saturated, compatible evidence; explicit
+  refusal/unavailable reasons; confidence/uncertainty and non-extrapolation statements.
+- Prometheus `query_range` history with documented step selection, current/previous window
+  comparison, sample counts, and insufficient-data marking.
+- Stable JSON report schema `1.0`, Rich terminal reports, and self-contained HTML reports.
+- Credential redaction for URLs, query parameters, errors, and config validation payloads.
+- Offline `demo` with packaged synthetic fixtures, a loopback mock HTTP server, a synthetic
+  benchmark, and JSON/HTML/config/fixture artifacts.
+- Unit tests with fixtures, respx, and a local mock Prometheus server; marked/skipped live
+  integration and GPU tests.
+- Documentation, CI matrix for Python 3.11/3.12/3.13, Makefile, Apache-2.0 licence, security policy,
+  contributing guide, `.env.example`, and `.gitignore`.
+
+### Known limitations
+
+- TLS custom CA/mTLS and authenticated Prometheus auth headers are not configurable in this
+  release.
+- Local nvidia-smi collection is limited to one diagnostics host and does not parse ECC/retired
+  pages; use DCGM for those.
+- vLLM direct metrics do not expose a recent tokens/s rate; Prometheus is required for that.
+- Triton does not expose token throughput, TTFT/ITL, or KV-cache families in its documented
+  Prometheus output; those values are unavailable.
+- Capacity estimation is a single-point headroom subtraction from a saturated benchmark, not a
+  performance model.
+- No automatic retries, no log ingestion, and no control actions.
+
+[Unreleased]: https://github.com/oasabdul/inference-capacity-diagnostics/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/oasabdul/inference-capacity-diagnostics/releases/tag/v0.1.0

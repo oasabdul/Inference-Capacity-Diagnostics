@@ -1,0 +1,15 @@
+==============NVSMI LOG==============
+Timestamp                                 Thu Nov 27 02:00:00 2026
+Driver Version: 535.129.03
+CUDA Version: 12.2
+Attached GPUs: 2
+GPU 00000000:01:00.0
+    Product Name                    : NVIDIA H100 80GB HBM3
+    Persistence Mode                : Enabled
+    Xid Errors                      : 0
+    ECC Mode                        : Enabled
+GPU 00000000:02:00.0
+    Product Name                    : NVIDIA H100 80GB HBM3
+    Persistence Mode                : Enabled
+    Xid Errors                      : 1
+    ECC Mode                        : Enabled

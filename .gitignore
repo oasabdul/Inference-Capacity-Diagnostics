@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.hypothesis/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Generated reports and demo artifacts
+diagnostics-demo/
+*.report.json
+*-report.json
+*-report.html
+capacity-report.html
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

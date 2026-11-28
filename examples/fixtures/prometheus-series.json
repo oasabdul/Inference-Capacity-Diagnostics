@@ -1,0 +1,102 @@
+{
+  "_comment": "SYNTHETIC DEMO FIXTURE - not a live measurement. Instant-vector samples used by demo's local mock Prometheus API.",
+  "series": {
+    "gpu.utilization_percent": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 96.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 78.0}
+    ],
+    "gpu.memory_used_mib": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 76000.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 68000.0}
+    ],
+    "gpu.memory_free_mib": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 5920.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 13920.0}
+    ],
+    "gpu.temperature_c": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 82.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 74.0}
+    ],
+    "gpu.power_w": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 612.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 498.0}
+    ],
+    "gpu.xid_errors": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 0.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 0.0}
+    ],
+    "gpu.sm_clock_mhz": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 1755.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 1830.0}
+    ],
+    "gpu.ecc_uncorrected_total": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 0.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 0.0}
+    ],
+    "gpu.retired_pages_pending": [
+      {"labels": {"gpu": "0", "UUID": "GPU-demo-0001", "Hostname": "gpu-01", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 0.0},
+      {"labels": {"gpu": "1", "UUID": "GPU-demo-0002", "Hostname": "gpu-02", "modelName": "NVIDIA H100 80GB HBM3", "job": "dcgm"}, "value": 0.0}
+    ],
+    "host.cpu_utilization_percent": [
+      {"labels": {"instance": "gpu-01:9100", "job": "node"}, "value": 38.4},
+      {"labels": {"instance": "gpu-02:9100", "job": "node"}, "value": 33.1}
+    ],
+    "host.memory_free_ratio": [
+      {"labels": {"instance": "gpu-01:9100", "job": "node"}, "value": 0.29}
+    ],
+    "host.disk_free_ratio_min": [
+      {"labels": {"instance": "gpu-01:9100", "job": "node"}, "value": 0.12}
+    ],
+    "host.network_errors_per_second": [
+      {"labels": {"job": "node"}, "value": 0.0}
+    ],
+    "host.network_receive_bytes_per_second": [
+      {"labels": {"job": "node"}, "value": 148000000.0}
+    ],
+    "host.network_transmit_bytes_per_second": [
+      {"labels": {"job": "node"}, "value": 126000000.0}
+    ],
+    "runtime.vllm.output_tokens_per_second": [
+      {"labels": {"job": "vllm", "model_name": "Qwen/Qwen2.5-7B-Instruct"}, "value": 1610.0}
+    ],
+    "runtime.vllm.prompt_tokens_per_second": [
+      {"labels": {"job": "vllm", "model_name": "Qwen/Qwen2.5-7B-Instruct"}, "value": 4260.0}
+    ],
+    "runtime.vllm.requests_per_second": [
+      {"labels": {"job": "vllm", "model_name": "Qwen/Qwen2.5-7B-Instruct"}, "value": 6.8}
+    ],
+    "runtime.vllm.requests_waiting": [
+      {"labels": {"job": "vllm"}, "value": 12.0}
+    ],
+    "runtime.vllm.requests_running": [
+      {"labels": {"job": "vllm"}, "value": 19.0}
+    ],
+    "runtime.vllm.p95_latency_seconds": [
+      {"labels": {"job": "vllm"}, "value": 0.92}
+    ],
+    "runtime.vllm.ttft_p95_seconds": [
+      {"labels": {"job": "vllm"}, "value": 0.31}
+    ],
+    "runtime.vllm.itl_p95_seconds": [
+      {"labels": {"job": "vllm"}, "value": 0.044}
+    ],
+    "gateway.requests_per_second": [
+      {"labels": {"job": "gateway"}, "value": 7.1}
+    ],
+    "gateway.failure_rate": [
+      {"labels": {"job": "gateway"}, "value": 0.013}
+    ],
+    "gateway.p95_latency_seconds": [
+      {"labels": {"job": "gateway"}, "value": 0.94}
+    ],
+    "gateway.in_flight_requests": [
+      {"labels": {"job": "gateway"}, "value": 21.0}
+    ],
+    "gateway.upstreams_up": [
+      {"labels": {"job": "gateway"}, "value": 1.0}
+    ],
+    "gateway.upstreams_total": [
+      {"labels": {"job": "gateway"}, "value": 1.0}
+    ]
+  }
+}

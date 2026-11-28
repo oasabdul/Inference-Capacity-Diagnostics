@@ -1,0 +1,47 @@
+apiVersion: pai/v1
+kind: DiagnosticsConfig
+metadata:
+  name: demo-h100-cluster
+spec:
+  prometheus:
+    url: http://127.0.0.1:__PORT__
+    timeout_seconds: 2
+  nodes:
+    - node_id: gpu-01
+      nvidia_smi: disabled
+      dcgm_job: dcgm
+    - node_id: gpu-02
+      nvidia_smi: disabled
+      dcgm_job: dcgm
+  inference:
+    - name: vllm-main
+      engine: vllm
+      base_url: http://127.0.0.1:__PORT__/runtime
+      health_path: /health
+      ready_path: /ready
+      models_path: /v1/models
+      metrics_path: /metrics
+      version_path: /version
+      timeout_seconds: 2
+      model_id: Qwen/Qwen2.5-7B-Instruct
+      model_revision: main
+  gateway:
+    - name: private-gateway
+      base_url: http://127.0.0.1:__PORT__/gateway
+      health_path: /health
+      ready_path: /ready
+      metrics_path: /metrics
+      timeout_seconds: 2
+  thresholds:
+    gpu_temperature_c: 85
+    gpu_memory_free_ratio: 0.05
+    gpu_utilization_high: 0.95
+    queue_depth_high: 10
+    p95_latency_seconds: 30
+    failure_rate_high: 0.05
+    disk_free_ratio: 0.10
+    ttft_p95_seconds: 2.0
+    itl_p95_seconds: 0.25
+  capacity:
+    benchmark_file: benchmark.json
+    confidence: medium

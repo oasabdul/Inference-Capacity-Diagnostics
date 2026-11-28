@@ -1,0 +1,11 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "Qwen/Qwen2.5-7B-Instruct@main",
+      "object": "model",
+      "created": 1764200000,
+      "owned_by": "private-ai-infra"
+    }
+  ]
+}
