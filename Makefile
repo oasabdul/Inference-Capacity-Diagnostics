@@ -1,4 +1,4 @@
-.PHONY: help install lint test test-all demo validate build clean
+.PHONY: help install lint test test-all check demo validate build clean
 
 help:
 	@echo "Targets:"
@@ -6,6 +6,7 @@ help:
 	@echo "  lint      Run ruff check"
 	@echo "  test      Run the default offline suite (excludes integration/gpu)"
 	@echo "  test-all  Run all tests including marked integration/gpu (requires prerequisites)"
+	@echo "  check     Run lint and the default offline test suite"
 	@echo "  demo      Run the offline synthetic demo"
 	@echo "  validate  Validate the example configuration"
 	@echo "  build     Build wheel and sdist with uv"
@@ -23,6 +24,8 @@ test:
 
 test-all:
 	uv run pytest -q
+
+check: lint test
 
 demo:
 	uv run inference-diagnostics demo
