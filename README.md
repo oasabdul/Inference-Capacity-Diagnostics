@@ -265,6 +265,7 @@ See [docs/troubleshooting.md](docs/troubleshooting.md).
 - [Integration](docs/integration.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [FAQ](docs/faq.md)
+- [Roadmap](docs/roadmap.md)
 - [Development](docs/development.md)
 - [Testing](docs/testing.md)
 - [Security](docs/security.md)
