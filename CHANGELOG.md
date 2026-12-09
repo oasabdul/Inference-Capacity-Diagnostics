@@ -15,6 +15,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   severity/evidence/remediation, capacity and benchmark evidence, provenance classes, history, and
   limitations. Values are HTML-escaped and credentials are redacted at render time.
 
+### Tests
+
+- Cover a Prometheus range-query HTTP failure in capacity collection: historical throughput and
+  latency/failure trends are `unavailable` with the failure reason, not zero or empty trends.
+
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

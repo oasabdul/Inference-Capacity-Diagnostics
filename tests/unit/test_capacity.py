@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from tests.support import (
+    MockPrometheus,
     make_benchmark,
     make_runtime,
     make_snapshot,
@@ -212,3 +213,19 @@ def test_capacity_values_include_provenance_and_window(tmp_path: Path) -> None:
     assert report.failure_trend is not None
     assert report.failure_trend.direction == "rising"
     assert report.failure_trend.mean is not None
+
+
+def test_capacity_range_http_failure_is_unavailable_with_reason(tmp_path: Path) -> None:
+    with MockPrometheus(status_code=503, raw_body="prometheus overloaded") as server:
+        loaded = write_valid_config(tmp_path, prometheus_url=server.url)
+        report = build_capacity_report(loaded, make_snapshot(), None)
+
+    historical = report.historical_throughput[0]
+    assert historical.value_class == ValueClass.UNAVAILABLE
+    assert historical.value is None
+    assert historical.note is not None and "503" in historical.note
+    assert report.latency_trend is not None
+    assert report.latency_trend.value_class == ValueClass.UNAVAILABLE
+    assert report.latency_trend.note is not None and "503" in report.latency_trend.note
+    assert report.failure_trend is not None
+    assert report.failure_trend.value_class == ValueClass.UNAVAILABLE
