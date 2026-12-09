@@ -78,5 +78,7 @@ Do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
 ## Code of conduct
 
-Be respectful and constructive. Assume good faith, focus on evidence, and avoid publishing
-infrastructure details from private deployments.
+This project follows the [Contributor Covenant 2.1](CODE_OF_CONDUCT.md). Be respectful and
+constructive, assume good faith, focus on evidence, and avoid publishing infrastructure
+details from private deployments. Report unacceptable behavior privately to
+[@oasabdul](https://github.com/oasabdul) rather than in a public issue.
