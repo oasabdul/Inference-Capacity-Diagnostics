@@ -16,6 +16,16 @@ uv run inference-diagnostics demo --output /tmp/diagnostics-demo
 No GPU, Docker, live Prometheus, or external network access is required for the default suite.
 `uv.lock` pins development dependencies.
 
+Optional local hooks mirror the lint rules on changed files:
+
+```bash
+uvx pre-commit install
+uvx pre-commit run --all-files   # first run formats existing files
+```
+
+The hooks run `ruff --fix` and `ruff-format`; the verification commands above remain the
+authoritative repository-wide check.
+
 ## Principles
 
 1. **Never invent data.** Missing observations are `unavailable`/`unknown`, never zero or healthy.
