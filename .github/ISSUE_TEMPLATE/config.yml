@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/oasabdul/Inference-Capacity-Diagnostics/blob/main/SECURITY.md
+    about: Report security issues privately; do not open a public issue.
+  - name: Usage and troubleshooting documentation
+    url: https://github.com/oasabdul/Inference-Capacity-Diagnostics/tree/main/docs
+    about: Check configuration, capacity, reporting, and troubleshooting guidance first.

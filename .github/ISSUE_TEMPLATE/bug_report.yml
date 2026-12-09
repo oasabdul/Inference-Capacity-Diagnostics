@@ -1,0 +1,104 @@
+name: Bug report
+description: Report incorrect diagnostics, a collector failure, or a reporting problem.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Redact credentials, tokens, prompts, completions, and
+        private hostnames before pasting output. Security issues belong in the private process
+        described in SECURITY.md, not in a public issue.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `inference-diagnostics version`.
+      placeholder: inference-diagnostics 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      description: Which command shows the problem?
+      options:
+        - check
+        - diagnose
+        - capacity
+        - history
+        - health
+        - validate
+        - demo
+        - version
+        - installation or packaging
+        - other (describe below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: command-line
+    attributes:
+      label: Command and arguments
+      description: Paste the redacted command line. Replace secrets and private hosts with placeholders.
+      render: shell
+      placeholder: inference-diagnostics capacity --config redacted.yaml --benchmark redacted.json --json
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen, and why?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the exit code, overall status, relevant check/diagnostic IDs, and redacted error text.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: config-shape
+    attributes:
+      label: Redacted configuration shape
+      description: |
+        Paste only the structure that matters (which sources are configured and relevant options).
+        Remove URLs, credentials, hostnames, model paths, and business identifiers.
+      render: yaml
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: sources
+    attributes:
+      label: Data sources
+      description: Which sources were reachable when the problem occurred?
+      options:
+        - label: Prometheus was reachable from the diagnostics host
+        - label: The inference runtime endpoints were reachable
+        - label: The gateway endpoints were reachable
+        - label: Local nvidia-smi was available
+        - label: The problem reproduces with `inference-diagnostics demo`
+        - label: I could not determine source reachability
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Report shape, log excerpts, or anything else that helps explain the problem.
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        By submitting this report you confirm that it contains no secrets or production prompt
+        content, and that you have permission to share the redacted evidence.
