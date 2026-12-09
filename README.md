@@ -264,6 +264,7 @@ See [docs/troubleshooting.md](docs/troubleshooting.md).
 - [Reports and history](docs/reports-and-history.md)
 - [Integration](docs/integration.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [FAQ](docs/faq.md)
 - [Development](docs/development.md)
 - [Testing](docs/testing.md)
 - [Security](docs/security.md)
