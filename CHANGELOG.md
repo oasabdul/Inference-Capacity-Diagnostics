@@ -15,6 +15,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   severity/evidence/remediation, capacity and benchmark evidence, provenance classes, history, and
   limitations. Values are HTML-escaped and credentials are redacted at render time.
 
+### Changed
+
+- `validate` now warns when an inference runtime has no `version_path`. Runtime version evidence is
+  required for benchmark compatibility, so the warning explains why a later capacity estimate may
+  be refused.
+
 ### Tests
 
 - Cover a Prometheus range-query HTTP failure in capacity collection: historical throughput and

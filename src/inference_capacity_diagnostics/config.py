@@ -275,6 +275,17 @@ def validate_config_file(
         )
     if not loaded.config.spec.inference:
         warnings.append("no inference runtimes configured; runtime health checks will be unknown")
+    versionless = [
+        endpoint.name
+        for endpoint in loaded.config.spec.inference
+        if endpoint.version_path is None
+    ]
+    if versionless:
+        warnings.append(
+            "runtime(s) without version_path: "
+            f"{', '.join(versionless)}; runtime version cannot be observed and compatible "
+            "benchmark capacity estimation may be refused"
+        )
     return ConfigValidationReport(
         valid=True,
         config=str(path),

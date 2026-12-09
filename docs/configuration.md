@@ -160,7 +160,13 @@ Validation rejects:
 `validate` also emits non-fatal warnings for:
 - no Prometheus endpoint (history/historical capacity evidence unavailable);
 - no local nvidia-smi node (GPU evidence must come from Prometheus);
-- no inference runtimes configured.
+- no inference runtimes configured;
+- inference runtimes without `version_path` (runtime version cannot be observed, so compatible
+  benchmark capacity estimation may be refused later).
+
+The version warning is a hint, not an error: set `version_path` when the engine exposes a version
+endpoint. If the engine exposes no such endpoint, this release cannot observe the runtime version
+and a benchmark compatibility check will refuse rather than guess.
 
 ## Validate a configuration
 

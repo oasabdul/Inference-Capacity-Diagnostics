@@ -196,6 +196,25 @@ def test_validate_config_report(tmp_path: Path) -> None:
     assert bad_report.errors
 
 
+def test_validate_warns_when_runtime_version_is_unobservable(tmp_path: Path) -> None:
+    report = validate_config_file(write_config(tmp_path, VALID_CONFIG), environ={})
+    assert report.valid is True
+    assert any(
+        "version_path" in warning and "vllm-main" in warning for warning in report.warnings
+    )
+
+    with_version = VALID_CONFIG.replace(
+        "      metrics_path: /metrics\n  gateway:",
+        "      metrics_path: /metrics\n      version_path: /version\n  gateway:",
+    )
+    configured = validate_config_file(
+        write_config(tmp_path, with_version, "with-version.yaml"), environ={}
+    )
+    assert configured.valid is True
+    assert not any("version_path" in warning for warning in configured.warnings)
+
+
+
 def test_benchmark_path_resolution_relative_to_config(tmp_path: Path) -> None:
     loaded = write_valid_config(tmp_path, benchmark_file="evidence/benchmark.json")
     resolved = loaded.resolve_benchmark_file()
