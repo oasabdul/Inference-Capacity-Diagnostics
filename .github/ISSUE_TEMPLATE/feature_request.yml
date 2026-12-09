@@ -1,0 +1,87 @@
+name: Feature request
+description: Propose a collector, check, diagnostic rule, capacity method, or report improvement.
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project prefers evidence over guesses. Proposals that add a metric, check, or capacity
+        claim should explain where the evidence comes from, how missing data is represented, and
+        what an operator should do with the result. Do not include secrets or private production data.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What operator question or failure mode is not covered today?
+      placeholder: During a model rollout, the report cannot distinguish ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the smallest useful change. Include the command or output that would change.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Collector or metric source
+        - Health check
+        - Diagnostic rule
+        - Capacity estimation
+        - Report format or provenance
+        - Configuration or validation
+        - CLI usability
+        - Documentation
+        - Tests or CI
+        - Other (describe below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and provenance
+      description: |
+        For data-related changes, list the documented metric family or endpoint, its unit, whether
+        it is measured/derived/estimated, and how empty, malformed, or missing data should appear.
+      placeholder: |
+        Source: Prometheus metric family ...
+        Unit: ...
+        Missing data: unavailable, never zero
+        Value class: measured
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing commands, dashboards, or manual checks that partially solve this.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Project principles
+      options:
+        - label: The proposal does not invent metric families or treat missing evidence as zero.
+        - label: Any capacity claim would require validated, saturated, compatible benchmark evidence.
+        - label: The proposal includes operator remediation or a clear next step where relevant.
+        - label: I am willing to help test or implement this change.
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Links, examples, or sketches that clarify the request.
+    validations:
+      required: false
